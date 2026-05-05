@@ -7,7 +7,7 @@ import XLSX from "xlsx";
 
 const DEFAULT_INPUT = "1.xlsx";
 const DEFAULT_OUTPUT_DIR = "results";
-const ADDRESS_COLUMN_INDEX = 3;
+const DEFAULT_ADDRESS_COLUMN = 4;
 const REQUEST_TIMEOUT_MS = 15000;
 const USER_AGENT =
   "CadastrAddressEntities/0.1 (+local command line research tool)";
@@ -54,6 +54,7 @@ function parseArgs(argv) {
   const args = {
     input: DEFAULT_INPUT,
     outDir: DEFAULT_OUTPUT_DIR,
+    addressColumn: DEFAULT_ADDRESS_COLUMN,
     limit: 0,
     delayMs: 900,
     delayJitterMs: 0,
@@ -72,6 +73,9 @@ function parseArgs(argv) {
       index += 1;
     } else if (arg === "--out" || arg === "-o") {
       args.outDir = next;
+      index += 1;
+    } else if (arg === "--address-column" || arg === "--addr-col") {
+      args.addressColumn = Math.max(1, Number(next) || DEFAULT_ADDRESS_COLUMN);
       index += 1;
     } else if (arg === "--limit") {
       args.limit = Number(next) || 0;
@@ -112,6 +116,7 @@ function printHelp() {
 Параметры:
   -i, --input <file>       XLSX-файл, по умолчанию 1.xlsx
   -o, --out <dir>          Папка для результата, по умолчанию results
+      --address-column <n> Номер колонки с адресами, по умолчанию 4
       --limit <number>     Обработать только первые N адресов
       --delay <ms>         Пауза между адресами, по умолчанию 900
       --delay-jitter <ms>  Случайная добавка к паузе от 0 до N миллисекунд
@@ -136,7 +141,7 @@ function cellToString(value) {
   return String(value).trim();
 }
 
-function readRows(inputFile) {
+function readRows(inputFile, addressColumn) {
   if (!fs.existsSync(inputFile)) {
     throw new Error(`Файл не найден: ${inputFile}`);
   }
@@ -153,6 +158,8 @@ function readRows(inputFile) {
     defval: ""
   });
 
+  const addressColumnIndex = Math.max(0, addressColumn - 1);
+
   return rows
     .slice(1)
     .map((row, index) => ({
@@ -160,7 +167,7 @@ function readRows(inputFile) {
       number: cellToString(row[0]),
       cadastralNumber: cellToString(row[1]),
       area: cellToString(row[2]),
-      address: cellToString(row[ADDRESS_COLUMN_INDEX]),
+      address: cellToString(row[addressColumnIndex]),
       commercialShare: cellToString(row[4])
     }))
     .filter((row) => row.address);
@@ -1116,7 +1123,7 @@ async function main() {
   const inputPath = path.resolve(args.input);
   const outDir = path.resolve(args.outDir);
   const startedAt = new Date();
-  const rows = readRows(inputPath);
+  const rows = readRows(inputPath, args.addressColumn);
   const selectedRows = args.limit > 0 ? rows.slice(0, args.limit) : rows;
   const allResults = [];
   let totalFound = 0;
@@ -1129,6 +1136,7 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
 
   console.log(`Файл: ${inputPath}`);
+  console.log(`Колонка с адресами: ${args.addressColumn}`);
   console.log(`Адресов к обработке: ${selectedRows.length}`);
   console.log(`Папка результата: ${outDir}`);
   console.log(`Источники: ${args.sources.join(", ")}${process.env.DADATA_API_KEY ? ", DaData" : ""}`);
@@ -1262,6 +1270,7 @@ async function main() {
   const summaryPath = path.join(outDir, `summary-${stamp}.json`);
   const summary = {
     input: inputPath,
+    addressColumn: args.addressColumn,
     outputDirectory: outDir,
     startedAt: startedAt.toISOString(),
     finishedAt: new Date().toISOString(),

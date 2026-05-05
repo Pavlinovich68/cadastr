@@ -14,6 +14,12 @@ npm install
 node .\src\cli.js --input .\1.xlsx --out .\results
 ```
 
+Если адреса находятся не в 4-й колонке, укажите номер колонки:
+
+```powershell
+node .\src\cli.js --input .\1.xlsx --out .\results --address-column 4
+```
+
 Для проверки на первых строках:
 
 ```powershell
@@ -24,6 +30,7 @@ node .\src\cli.js --limit 10 --out .\results-test
 
 - `--input`, `-i` - путь к XLSX-файлу, по умолчанию `1.xlsx`.
 - `--out`, `-o` - папка для результата, по умолчанию `results`.
+- `--address-column`, `--addr-col` - номер колонки с адресами, по умолчанию `4`.
 - `--limit` - обработать только первые N адресов.
 - `--delay` - пауза между адресами в миллисекундах, по умолчанию `900`.
 - `--delay-jitter` - случайная добавка к паузе от `0` до указанного количества миллисекунд.
