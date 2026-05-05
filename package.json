@@ -1,0 +1,19 @@
+{
+  "name": "cadastr-address-entities",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cadastr-search": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node ./src/cli.js",
+    "search": "node ./src/cli.js"
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

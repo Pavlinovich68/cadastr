@@ -1,0 +1,12 @@
+.next
+node_modules
+out
+dist
+.env
+.env.local
+results
+results-*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
